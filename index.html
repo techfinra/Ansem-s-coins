@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ansem's Coins</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #18181f;
+  --border: #2a2a35;
+  --accent: #9945FF;
+  --accent2: #14F195;
+  --text: #e8e8f0;
+  --muted: #6b6b80;
+  --red: #ff4d4d;
+  --green: #14F195;
+  --gold: #FFD700;
+  --gold2: #FFA500;
+  --silver: #C0C0C0;
+  --silver2: #888;
+  --bronze: #CD7F32;
+  --bronze2: #8B4513;
+  --nav-h: 64px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  padding-bottom: var(--nav-h);
+}
+
+/* ── HEADER ── */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: rgba(10,10,15,0.95);
+  backdrop-filter: blur(16px);
+  z-index: 100;
+}
+
+.logo-wrap { display: flex; align-items: center; gap: 12px; }
+
+.live-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 8px var(--accent2);
+  animation: livepulse 2s infinite;
+}
+@keyframes livepulse {
+  0%,100%{opacity:1;box-shadow:0 0 8px var(--accent2);}
+  50%{opacity:.4;box-shadow:0 0 2px var(--accent2);}
+}
+
+.site-title { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.site-title em { font-style: normal; color: var(--accent); }
+
+.hlinks { display: flex; gap: 8px; }
+.hlinks a {
+  font-size: 12px; font-family: 'Space Mono', monospace;
+  color: var(--muted); text-decoration: none;
+  padding: 5px 10px; border: 1px solid var(--border);
+  border-radius: 6px; transition: all .2s;
+}
+.hlinks a:hover { color: var(--text); border-color: var(--accent); background: rgba(153,69,255,.08); }
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: flex; border-bottom: 1px solid var(--border); overflow-x: auto;
+}
+.stat-item { padding: 12px 22px; border-right: 1px solid var(--border); flex-shrink: 0; }
+.stat-label { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
+.stat-val { font-size: 17px; font-weight: 700; font-family: 'Space Mono', monospace; }
+.stat-val.purple { color: var(--accent); }
+.stat-val.green { color: var(--green); }
+
+/* ── REFRESH BAR ── */
+.refresh-bar {
+  padding: 8px 24px; display: flex; align-items: center;
+  justify-content: space-between; font-size: 11px;
+  color: var(--muted); font-family: 'Space Mono', monospace;
+  border-bottom: 1px solid var(--border);
+}
+.countdown { color: var(--accent2); font-weight: 700; }
+.refresh-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--muted); padding: 4px 10px; border-radius: 4px;
+  font-family: 'Space Mono', monospace; font-size: 11px; cursor: pointer; transition: all .2s;
+}
+.refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ═══════════════════════════════════
+   PODIUM — TOP 3
+═══════════════════════════════════ */
+.podium-section {
+  padding: 28px 24px 8px;
+  max-width: 1400px; margin: 0 auto;
+}
+.podium-label {
+  font-size: 10px; font-family: 'Space Mono', monospace;
+  color: var(--muted); text-transform: uppercase; letter-spacing: .12em;
+  margin-bottom: 20px; text-align: center;
+}
+
+.podium-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+/* Base podium card */
+.podium-card {
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border);
+  cursor: pointer; transition: transform .2s;
+  position: relative;
+}
+.podium-card:hover { transform: translateY(-4px); }
+
+/* medal-specific heights via padding top */
+.podium-card.rank-1 { padding-top: 0; order: 2; }
+.podium-card.rank-2 { order: 1; }
+.podium-card.rank-3 { order: 3; }
+
+/* Glow borders */
+.podium-card.rank-1 { border-color: rgba(255,215,0,.35); box-shadow: 0 0 28px rgba(255,215,0,.12), inset 0 0 0 1px rgba(255,215,0,.2); }
+.podium-card.rank-2 { border-color: rgba(192,192,192,.3); box-shadow: 0 0 18px rgba(192,192,192,.08), inset 0 0 0 1px rgba(192,192,192,.15); }
+.podium-card.rank-3 { border-color: rgba(205,127,50,.3); box-shadow: 0 0 18px rgba(205,127,50,.08), inset 0 0 0 1px rgba(205,127,50,.15); }
+
+/* Gradient headers */
+.podium-top {
+  padding: 20px 16px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  position: relative;
+}
+.rank-1 .podium-top { background: linear-gradient(160deg, #1a1506 0%, #2a200a 60%, #0f0d02 100%); }
+.rank-2 .podium-top { background: linear-gradient(160deg, #141414 0%, #1e1e1e 60%, #0d0d0d 100%); }
+.rank-3 .podium-top { background: linear-gradient(160deg, #140d06 0%, #1e1208 60%, #0d0702 100%); }
+
+.medal-badge {
+  position: absolute; top: 10px; left: 12px;
+  font-size: 22px; line-height: 1;
+}
+
+.podium-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; overflow: hidden;
+  flex-shrink: 0;
+}
+.rank-1 .podium-icon { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #000; box-shadow: 0 0 18px rgba(255,215,0,.4); }
+.rank-2 .podium-icon { background: linear-gradient(135deg, var(--silver), var(--silver2)); color: #000; box-shadow: 0 0 14px rgba(192,192,192,.3); }
+.rank-3 .podium-icon { background: linear-gradient(135deg, var(--bronze), var(--bronze2)); color: #fff; box-shadow: 0 0 14px rgba(205,127,50,.3); }
+.podium-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+.podium-name { font-size: 14px; font-weight: 700; text-align: center; line-height: 1.2; }
+.podium-symbol { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--muted); margin-top: 2px; text-align: center; }
+
+.podium-body { padding: 12px 14px; background: var(--surface); }
+.podium-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.podium-row:last-child { border-bottom: none; }
+.p-key { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--muted); text-transform: uppercase; }
+.p-val { font-size: 12px; font-weight: 600; font-family: 'Space Mono', monospace; }
+.p-val.green { color: var(--green); }
+.p-val.red { color: var(--red); }
+.rank-1 .p-val.highlight { color: var(--gold); }
+.rank-2 .p-val.highlight { color: var(--silver); }
+.rank-3 .p-val.highlight { color: var(--bronze); }
+
+.podium-chart { width: 100%; height: 240px; background: var(--surface2); display: none; }
+.podium-chart.open { display: block; }
+.podium-chart iframe { width: 100%; height: 100%; border: none; }
+
+.chart-toggle {
+  width: 100%; padding: 8px; background: var(--surface2);
+  border: none; border-top: 1px solid var(--border);
+  color: var(--muted); font-family: 'Space Mono', monospace;
+  font-size: 11px; cursor: pointer; transition: all .2s; text-align: center;
+}
+.chart-toggle:hover { color: var(--text); }
+
+/* ═══════════════════════════════════
+   REST OF LIST
+═══════════════════════════════════ */
+.list-section {
+  padding: 8px 24px 24px;
+  max-width: 1400px; margin: 0 auto;
+}
+.list-divider {
+  font-size: 10px; font-family: 'Space Mono', monospace;
+  color: var(--muted); text-transform: uppercase; letter-spacing: .12em;
+  padding: 16px 0 12px; border-top: 1px solid var(--border);
+}
+
+.token-list { display: flex; flex-direction: column; gap: 10px; }
+
+.token-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; transition: border-color .2s;
+}
+.token-card:hover { border-color: rgba(153,69,255,.35); }
+
+.token-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 120px 120px 100px 100px 36px;
+  gap: 12px; padding: 13px 16px; align-items: center; cursor: pointer;
+}
+
+.t-rank {
+  font-family: 'Space Mono', monospace; font-size: 15px;
+  font-weight: 700; color: var(--muted);
+}
+
+.t-identity { display: flex; align-items: center; gap: 9px; }
+.t-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 10px; color: #000; flex-shrink: 0; overflow: hidden;
+}
+.t-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.t-name { font-size: 13px; font-weight: 600; }
+.t-sym { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--muted); margin-top: 1px; }
+
+.t-metric { text-align: right; }
+.t-mlabel { font-size: 9px; font-family: 'Space Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.t-mval { font-size: 13px; font-weight: 600; font-family: 'Space Mono', monospace; }
+.t-mval.green { color: var(--green); }
+.t-mval.red { color: var(--red); }
+
+.chevron {
+  color: var(--muted); font-size: 12px; transition: transform .25s; text-align: center;
+}
+.chevron.open { transform: rotate(180deg); color: var(--accent2); }
+
+.token-chart { width: 100%; height: 360px; background: var(--surface2); display: none; border-top: 1px solid var(--border); }
+.token-chart.open { display: block; }
+.token-chart iframe { width: 100%; height: 100%; border: none; }
+
+/* ═══════════════════════════════════
+   PAGES — LAUNCH / UPDATES
+═══════════════════════════════════ */
+.page { display: none; padding: 32px 24px; max-width: 700px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* Launch page */
+.launch-hero {
+  text-align: center; padding: 40px 0 32px;
+}
+.launch-hero .rocket { font-size: 56px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+.launch-hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.launch-hero h1 span { color: var(--accent); }
+.launch-hero p { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 420px; margin: 0 auto; }
+
+.launch-form {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 16px;
+}
+.launch-form h2 { font-size: 15px; font-weight: 600; color: var(--muted); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 11px; font-family: 'Space Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.form-group input, .form-group textarea, .form-group select {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px; padding: 10px 12px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 14px;
+  outline: none; transition: border-color .2s;
+}
+.form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+.form-group textarea { resize: vertical; min-height: 70px; }
+
+.coming-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(153,69,255,.12); border: 1px solid rgba(153,69,255,.3);
+  color: var(--accent); font-size: 11px; font-family: 'Space Mono', monospace;
+  padding: 4px 10px; border-radius: 20px; margin-bottom: 6px;
+}
+.coming-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: livepulse 1.5s infinite; }
+
+.launch-btn {
+  width: 100%; padding: 14px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #7B2FE0);
+  border: none; color: #fff; font-size: 15px; font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif; cursor: not-allowed;
+  opacity: .6; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+/* Updates page */
+.updates-hero { text-align: center; padding: 32px 0 24px; }
+.updates-hero .icon { font-size: 48px; margin-bottom: 12px; }
+.updates-hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+.updates-hero p { color: var(--muted); font-size: 13px; }
+
+.update-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.update-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 18px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.update-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+.update-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.update-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.update-tag {
+  display: inline-block; margin-top: 7px;
+  font-size: 10px; font-family: 'Space Mono', monospace;
+  padding: 2px 8px; border-radius: 10px;
+}
+.update-tag.soon { background: rgba(153,69,255,.15); color: var(--accent); }
+.update-tag.planned { background: rgba(20,241,149,.1); color: var(--accent2); }
+.update-tag.indev { background: rgba(255,165,0,.12); color: #FFA500; }
+
+/* ═══════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════ */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
+  background: rgba(10,10,15,.97); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border); z-index: 200;
+  display: flex; align-items: stretch;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 4px; border: none; background: none;
+  color: var(--muted); cursor: pointer; transition: all .2s;
+  font-family: 'Space Grotesk', sans-serif;
+  border-top: 2px solid transparent;
+  padding-bottom: 4px;
+}
+.nav-btn .nav-icon { font-size: 20px; transition: transform .2s; }
+.nav-btn .nav-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--accent2); border-top-color: var(--accent2); }
+.nav-btn.active .nav-icon { transform: scale(1.15); }
+
+/* ── LOADING / ERROR ── */
+.loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 70px 24px; gap: 14px; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); }
+.error-state { text-align: center; padding: 60px 24px; color: var(--red); font-family: 'Space Mono', monospace; font-size: 13px; }
+
+/* ── MOBILE ── */
+@media (max-width: 700px) {
+  header { padding: 12px 16px; }
+  .podium-section, .list-section { padding-left: 14px; padding-right: 14px; }
+  .token-row { grid-template-columns: 36px 1fr 90px 80px 32px; gap: 8px; }
+  .token-row .t-metric:nth-child(5), .token-row .t-metric:nth-child(6) { display: none; }
+  .podium-chart { height: 200px; }
+  .token-chart { height: 280px; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-wrap">
+    <div class="live-dot"></div>
+    <div class="site-title"><em>Ansem</em>'s Coins</div>
+  </div>
+  <div class="hlinks">
+    <a href="https://x.com/blknoiz06" target="_blank">𝕏 @blknoiz06</a>
+    <a href="https://solscan.io/account/GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52" target="_blank">🔍 Wallet</a>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-label">Portfolio Value</div><div class="stat-val purple" id="statTotal">—</div></div>
+  <div class="stat-item"><div class="stat-label">Holdings</div><div class="stat-val" id="statCount">—</div></div>
+  <div class="stat-item"><div class="stat-label">Top Holding</div><div class="stat-val green" id="statTop">—</div></div>
+  <div class="stat-item"><div class="stat-label">Network</div><div class="stat-val" style="color:#9945FF">Solana</div></div>
+</div>
+
+<!-- REFRESH BAR -->
+<div class="refresh-bar">
+  <span>Auto-refresh in <span class="countdown" id="countdown">30s</span></span>
+  <button class="refresh-btn" onclick="loadPortfolio()">↻ Refresh now</button>
+</div>
+
+<!-- ══ HOME PAGE ══ -->
+<div id="homePage">
+  <!-- PODIUM -->
+  <div class="podium-section" id="podiumSection" style="display:none">
+    <div class="podium-label">▲ Top Holdings by Value</div>
+    <div class="podium-grid" id="podiumGrid"></div>
+  </div>
+
+  <!-- REST OF LIST -->
+  <div class="list-section" id="listSection" style="display:none">
+    <div class="list-divider">All Holdings</div>
+    <div class="token-list" id="tokenList"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" id="loadingState">
+    <div class="spinner"></div>
+    <div class="loading-text">Fetching Ansem's wallet...</div>
+  </div>
+</div>
+
+<!-- ══ LAUNCH PAGE ══ -->
+<div id="launchPage" class="page">
+  <div class="launch-hero">
+    <div class="rocket">🚀</div>
+    <div class="coming-badge">Coming Soon</div>
+    <h1>Launch Your <span>Coin</span></h1>
+    <p>Create and deploy your Solana token in seconds. No coding required. Fair launch, zero presale.</p>
+  </div>
+  <div class="launch-form">
+    <h2>Token Details</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Token Name</label>
+        <input type="text" placeholder="e.g. Ansem Inu" disabled>
+      </div>
+      <div class="form-group">
+        <label>Symbol</label>
+        <input type="text" placeholder="e.g. ANINU" disabled>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Total Supply</label>
+        <input type="text" placeholder="1,000,000,000" disabled>
+      </div>
+      <div class="form-group">
+        <label>Decimals</label>
+        <input type="text" placeholder="6" disabled>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea placeholder="Describe your token..." disabled></textarea>
+    </div>
+    <div class="form-group">
+      <label>Logo URL</label>
+      <input type="text" placeholder="https://..." disabled>
+    </div>
+    <button class="launch-btn" disabled>🔒 Connect Wallet to Launch</button>
+  </div>
+</div>
+
+<!-- ══ UPDATES PAGE ══ -->
+<div id="updatesPage" class="page">
+  <div class="updates-hero">
+    <div class="icon">⚡</div>
+    <h1>Upcoming Features</h1>
+    <p>What's being built next for Ansem's Coins</p>
+  </div>
+  <div class="update-list">
+    <div class="update-item">
+      <div class="update-icon">🚀</div>
+      <div>
+        <div class="update-title">Token Launchpad</div>
+        <div class="update-desc">Deploy Solana SPL tokens with one click. Fair launch mechanism inspired by pump.fun. Phantom wallet integration.</div>
+        <span class="update-tag indev">In Development</span>
+      </div>
+    </div>
+    <div class="update-item">
+      <div class="update-icon">🔔</div>
+      <div>
+        <div class="update-title">Price Alerts</div>
+        <div class="update-desc">Set custom price or % change alerts for any coin in Ansem's portfolio. Push notifications via browser.</div>
+        <span class="update-tag soon">Coming Soon</span>
+      </div>
+    </div>
+    <div class="update-item">
+      <div class="update-icon">📊</div>
+      <div>
+        <div class="update-title">Portfolio History</div>
+        <div class="update-desc">Track how Ansem's portfolio value has changed over time. Daily snapshots with interactive timeline chart.</div>
+        <span class="update-tag soon">Coming Soon</span>
+      </div>
+    </div>
+    <div class="update-item">
+      <div class="update-icon">🐦</div>
+      <div>
+        <div class="update-title">Ansem's Latest Tweets</div>
+        <div class="update-desc">Live feed of @blknoiz06 tweets alongside portfolio moves. See what he's saying about each coin.</div>
+        <span class="update-tag planned">Planned</span>
+      </div>
+    </div>
+    <div class="update-item">
+      <div class="update-icon">🔄</div>
+      <div>
+        <div class="update-title">Trade Copy Signal</div>
+        <div class="update-desc">Get notified the moment Ansem's wallet makes a new buy or sell. On-chain transaction monitoring in real time.</div>
+        <span class="update-tag planned">Planned</span>
+      </div>
+    </div>
+    <div class="update-item">
+      <div class="update-icon">📱</div>
+      <div>
+        <div class="update-title">Native Mobile App</div>
+        <div class="update-desc">iOS and Android app with widget support. See Ansem's top holding right on your home screen.</div>
+        <span class="update-tag planned">Planned</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="navHome" onclick="switchPage('home')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Home</span>
+  </button>
+  <button class="nav-btn" id="navLaunch" onclick="switchPage('launch')">
+    <span class="nav-icon">🚀</span>
+    <span class="nav-label">Launch</span>
+  </button>
+  <button class="nav-btn" id="navUpdates" onclick="switchPage('updates')">
+    <span class="nav-icon">⚡</span>
+    <span class="nav-label">Updates</span>
+  </button>
+</nav>
+
+<script>
+const WALLET  = 'GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52';
+const HELIUS  = 'bedd3fd4-3226-470a-b723-e72842f56fa0';
+const RPC     = `https://mainnet.helius-rpc.com/?api-key=${HELIUS}`;
+const MIN_MCAP = 10000;
+const REFRESH = 30;
+
+let cTimer, cVal = REFRESH;
+
+/* ── Nav ── */
+function switchPage(page) {
+  document.getElementById('homePage').style.display    = page==='home'    ? '' : 'none';
+  document.getElementById('launchPage').classList.toggle('active',   page==='launch');
+  document.getElementById('updatesPage').classList.toggle('active',  page==='updates');
+  ['Home','Launch','Updates'].forEach(n => {
+    document.getElementById('nav'+n).classList.toggle('active', page===n.toLowerCase());
+  });
+}
+
+/* ── Countdown ── */
+function startCountdown() {
+  clearInterval(cTimer); cVal = REFRESH;
+  document.getElementById('countdown').textContent = cVal + 's';
+  cTimer = setInterval(() => {
+    cVal--;
+    document.getElementById('countdown').textContent = cVal + 's';
+    if (cVal <= 0) { clearInterval(cTimer); loadPortfolio(); }
+  }, 1000);
+}
+
+/* ── Format ── */
+function fmtUSD(n) {
+  if (n >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+  return '$' + n.toFixed(2);
+}
+function fmtPct(n) { return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+function initials(s) { return (s||'?').slice(0,2).toUpperCase(); }
+function fmtPrice(p) { return p < 0.001 ? '$'+p.toExponential(2) : '$'+p.toFixed(p<1?6:4); }
+
+/* ── RPC helpers ── */
+async function fetchTokenAccounts(programId, id) {
+  const r = await fetch(RPC, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ jsonrpc:'2.0', id, method:'getTokenAccountsByOwner',
+      params:[WALLET, {programId}, {encoding:'jsonParsed'}] })
+  });
+  const d = await r.json();
+  return d.result?.value || [];
+}
+
+/* ── DexScreener ── */
+async function getDexData(mints) {
+  const CHUNK = 30, results = {};
+  for (let i = 0; i < mints.length; i += CHUNK) {
+    const chunk = mints.slice(i, i+CHUNK);
+    try {
+      const r = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${chunk.join(',')}`);
+      const d = await r.json();
+      if (!d.pairs) continue;
+      for (const p of d.pairs) {
+        if (p.chainId !== 'solana') continue;
+        const mint = p.baseToken?.address;
+        if (!mint) continue;
+        if (!results[mint] || (p.liquidity?.usd||0) > (results[mint].liquidity?.usd||0))
+          results[mint] = p;
+      }
+    } catch(e) { console.warn(e); }
+  }
+  return results;
+}
+
+/* ── Toggle chart ── */
+function toggleChart(id) {
+  const chart = document.getElementById('chart-'+id);
+  const chev  = document.getElementById('chev-'+id);
+  if (!chart) return;
+  const open = chart.classList.toggle('open');
+  if (chev) chev.classList.toggle('open', open);
+  // Lazy-load iframe
+  if (open) {
+    const iframe = chart.querySelector('iframe[data-src]');
+    if (iframe) { iframe.src = iframe.getAttribute('data-src'); iframe.removeAttribute('data-src'); }
+  }
+}
+
+/* ── Build podium card ── */
+const MEDALS = ['🥇','🥈','🥉'];
+const MEDAL_NAMES = ['rank-1','rank-2','rank-3'];
+
+function buildPodiumCard(t, rank) {
+  const cls  = MEDAL_NAMES[rank-1];
+  const pct  = t.priceChange24h >= 0 ? 'green' : 'red';
+  const id   = 'pod-' + rank;
+  const chartSrc = `https://dexscreener.com/solana/${t.pairAddress}?embed=1&theme=dark&trades=0&info=0`;
+  const icon = t.logoUrl
+    ? `<img src="${t.logoUrl}" alt="${t.symbol}" onerror="this.style.display='none';this.parentNode.textContent='${initials(t.symbol)}'">`
+    : initials(t.symbol);
+
+  return `
+  <div class="podium-card ${cls}">
+    <div class="podium-top">
+      <div class="medal-badge">${MEDALS[rank-1]}</div>
+      <div class="podium-icon">${icon}</div>
+      <div>
+        <div class="podium-name">${t.name}</div>
+        <div class="podium-symbol">${t.symbol}</div>
+      </div>
+    </div>
+    <div class="podium-body">
+      <div class="podium-row">
+        <span class="p-key">Holdings</span>
+        <span class="p-val highlight">${fmtUSD(t.valueUSD)}</span>
+      </div>
+      <div class="podium-row">
+        <span class="p-key">Mkt Cap</span>
+        <span class="p-val">${fmtUSD(t.mcap)}</span>
+      </div>
+      <div class="podium-row">
+        <span class="p-key">Price</span>
+        <span class="p-val">${fmtPrice(t.price)}</span>
+      </div>
+      <div class="podium-row">
+        <span class="p-key">24h</span>
+        <span class="p-val ${pct}">${fmtPct(t.priceChange24h)}</span>
+      </div>
+    </div>
+    <button class="chart-toggle" onclick="toggleChart('${id}')">▼ Chart</button>
+    <div class="podium-chart" id="chart-${id}">
+      <iframe data-src="${chartSrc}" loading="lazy" allowfullscreen title="${t.symbol} chart"></iframe>
+    </div>
+  </div>`;
+}
+
+/* ── Build list card ── */
+function buildListCard(t, rank) {
+  const pct = t.priceChange24h >= 0 ? 'green' : 'red';
+  const id  = 'lst-' + rank;
+  const chartSrc = `https://dexscreener.com/solana/${t.pairAddress}?embed=1&theme=dark&trades=0&info=0`;
+  const icon = t.logoUrl
+    ? `<img src="${t.logoUrl}" alt="${t.symbol}" onerror="this.style.display='none';this.parentNode.textContent='${initials(t.symbol)}'">`
+    : initials(t.symbol);
+
+  return `
+  <div class="token-card">
+    <div class="token-row" onclick="toggleChart('${id}')">
+      <div class="t-rank">#${rank}</div>
+      <div class="t-identity">
+        <div class="t-icon">${icon}</div>
+        <div>
+          <div class="t-name">${t.name}</div>
+          <div class="t-sym">${t.symbol}</div>
+        </div>
+      </div>
+      <div class="t-metric">
+        <div class="t-mlabel">Holdings</div>
+        <div class="t-mval">${fmtUSD(t.valueUSD)}</div>
+      </div>
+      <div class="t-metric">
+        <div class="t-mlabel">Mkt Cap</div>
+        <div class="t-mval">${fmtUSD(t.mcap)}</div>
+      </div>
+      <div class="t-metric">
+        <div class="t-mlabel">24h</div>
+        <div class="t-mval ${pct}">${fmtPct(t.priceChange24h)}</div>
+      </div>
+      <div class="t-metric">
+        <div class="t-mlabel">Price</div>
+        <div class="t-mval">${fmtPrice(t.price)}</div>
+      </div>
+      <div class="chevron" id="chev-${id}">▼</div>
+    </div>
+    <div class="token-chart" id="chart-${id}">
+      <iframe data-src="${chartSrc}" loading="lazy" allowfullscreen title="${t.symbol} chart"></iframe>
+    </div>
+  </div>`;
+}
+
+/* ── Main loader ── */
+async function loadPortfolio() {
+  startCountdown();
+  document.getElementById('loadingState').style.display  = '';
+  document.getElementById('podiumSection').style.display = 'none';
+  document.getElementById('listSection').style.display   = 'none';
+
+  try {
+    const [a1, a2] = await Promise.all([
+      fetchTokenAccounts('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 1),
+      fetchTokenAccounts('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', 2)
+    ]);
+
+    const holdings = [];
+    for (const acc of [...a1, ...a2]) {
+      const info = acc.account?.data?.parsed?.info;
+      if (!info) continue;
+      const amt = parseFloat(info.tokenAmount?.uiAmountString || '0');
+      if (amt <= 0) continue;
+      holdings.push({ mint: info.mint, amount: amt });
+    }
+
+    if (!holdings.length) {
+      document.getElementById('loadingState').innerHTML = '<div class="error-state">No token holdings found.</div>';
+      return;
+    }
+
+    const dex = await getDexData(holdings.map(h => h.mint));
+
+    const enriched = [];
+    for (const h of holdings) {
+      const pair = dex[h.mint];
+      if (!pair) continue;
+      const price = parseFloat(pair.priceUsd || 0);
+      const mcap  = parseFloat(pair.marketCap || 0);
+      if (mcap < MIN_MCAP) continue;
+      enriched.push({
+        mint: h.mint, amount: h.amount, price, mcap,
+        valueUSD: h.amount * price,
+        name: pair.baseToken?.name || 'Unknown',
+        symbol: pair.baseToken?.symbol || '?',
+        priceChange24h: parseFloat(pair.priceChange?.h24 || 0),
+        pairAddress: pair.pairAddress,
+        logoUrl: pair.info?.imageUrl || null
+      });
+    }
+
+    // Sort by Ansem holding value desc
+    enriched.sort((a, b) => b.valueUSD - a.valueUSD);
+
+    const total = enriched.reduce((s,t) => s + t.valueUSD, 0);
+    document.getElementById('statTotal').textContent = fmtUSD(total);
+    document.getElementById('statCount').textContent = enriched.length + ' coins';
+    document.getElementById('statTop').textContent   = enriched[0]?.symbol || '—';
+
+    if (!enriched.length) {
+      document.getElementById('loadingState').innerHTML =
+        `<div class="error-state">No tokens above $${MIN_MCAP.toLocaleString()} market cap.</div>`;
+      return;
+    }
+
+    // Podium (top 3)
+    const top3 = enriched.slice(0, 3);
+    document.getElementById('podiumGrid').innerHTML = top3.map((t,i) => buildPodiumCard(t, i+1)).join('');
+    document.getElementById('podiumSection').style.display = '';
+
+    // Rest (rank 4+)
+    const rest = enriched.slice(3);
+    if (rest.length) {
+      document.getElementById('tokenList').innerHTML = rest.map((t,i) => buildListCard(t, i+4)).join('');
+      document.getElementById('listSection').style.display = '';
+    }
+
+    document.getElementById('loadingState').style.display = 'none';
+
+  } catch(e) {
+    console.error(e);
+    document.getElementById('loadingState').innerHTML =
+      `<div class="error-state">Error: ${e.message}</div>`;
+  }
+}
+
+loadPortfolio();
+</script>
+</body>
+</html>
